@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEON GAME</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Orbitron',sans-serif}
+
+body{
+  background:#020617;
+  color:#00f7ff;
+  overflow:hidden;
+}
+
+/* BACKGROUND */
+.bg{
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at 20% 30%, #00f7ff33, transparent 40%),
+    radial-gradient(circle at 80% 70%, #38bdf833, transparent 40%),
+    linear-gradient(120deg,#020617,#0f172a,#020617);
+  animation:hue 12s infinite alternate;
+  z-index:-3;
+}
+@keyframes hue{to{filter:hue-rotate(40deg)}}
+
+/* PARTICLES */
+.particles{position:fixed;inset:0;z-index:-2}
+.p{
+  position:absolute;
+  width:6px;height:6px;
+  background:#00f7ff;
+  border-radius:50%;
+  animation:float linear infinite;
+}
+@keyframes float{
+  to{transform:translateY(-120vh);opacity:0}
+}
+
+/* UI */
+.page{display:none;text-align:center;padding:40px}
+.page.active{display:block}
+
+button{
+  background:black;
+  color:#00f7ff;
+  border:2px solid #00f7ff;
+  padding:18px 30px;
+  cursor:pointer;
+  box-shadow:0 0 25px #00f7ff;
+  margin-top:20px;
+}
+button:hover{box-shadow:0 0 40px #00f7ff}
+
+input{
+  background:black;
+  border:2px solid #00f7ff;
+  color:#00f7ff;
+  padding:10px;
+  margin:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="particles" id="particles"></div>
+
+<!-- MUSIC -->
+<iframe width="0" height="0"
+src="https://www.youtube.com/embed/9QFoxJss4lE?autoplay=1&loop=1&start=10"
+allow="autoplay"></iframe>
+
+<!-- PAGE 1 -->
+<div id="p1" class="page active">
+<h1>PLAYER SETUP</h1>
+<input placeholder="Player Name">
+<input placeholder="Age">
+<input placeholder="Experience">
+<br>
+<button onclick="go(2)">START GAME</button>
+</div>
+
+<!-- LEVEL 1 -->
+<div id="p2" class="page">
+<h2>LEVEL 1 — CLICK TEST</h2>
+<p>Click 10 times to continue</p>
+<h1 id="count">0 / 10</h1>
+<button onclick="clickBtn()">Click It Moron!</button>
+</div>
+
+<!-- LEVEL 2 -->
+<div id="p3" class="page">
+<h2>LEVEL 2 — MATH CORE</h2>
+<p id="q"></p>
+<input id="ans">
+<br>
+<button onclick="check()">SUBMIT</button>
+</div>
+
+<!-- LEVEL 3 -->
+<div id="p4" class="page">
+<h2>LEVEL 3 — ENDURANCE</h2>
+<p>Hold the button for 10 seconds</p>
+<h1 id="holdText">0 / 10 sec</h1>
+<button id="holdBtn">HOLD FOR 10 SECONDS</button>
+</div>
+
+<!-- CONGRATS -->
+<div id="p5" class="page">
+<h1>🎉 CONGRATS 🎉</h1>
+<h2>REHAB WANTS TO CONGRATULATE YOU</h2>
+<h2>BRAVO!!</h2>
+<button onclick="window.open('https://youtu.be/GDr35NTZsqM?si=4fOFah6WgEyOdH6K')">
+GET PRIZE 🎁
+</button>
+</div>
+
+<script>
+/* PAGE CONTROL */
+function go(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+}
+
+/* PARTICLES */
+for(let i=0;i<80;i++){
+  let d=document.createElement('div');
+  d.className='p';
+  d.style.left=Math.random()*100+'%';
+  d.style.animationDuration=4+Math.random()*10+'s';
+  d.style.opacity=Math.random();
+  particles.appendChild(d);
+}
+
+/* LEVEL 1 */
+let clicks=0;
+function clickBtn(){
+  clicks++;
+  count.innerText=`${clicks} / 10`;
+  if(clicks>=10) go(3);
+}
+
+/* LEVEL 2 */
+let a=5+Math.floor(Math.random()*10),
+    b=3+Math.floor(Math.random()*10);
+q.innerText=`${a} + ${b} = ?`;
+
+function check(){
+  if(+ans.value===a+b) go(4);
+  else alert("WRONG ANSWER!");
+}
+
+/* LEVEL 3 — HOLD */
+let hold=0, timer=null;
+const btn=document.getElementById("holdBtn");
+
+function startHold(){
+  if(timer) return;
+  timer=setInterval(()=>{
+    hold+=0.1;
+    holdText.innerText=hold.toFixed(1)+" / 10 sec";
+    if(hold>=10){
+      clearInterval(timer);
+      go(5);
+    }
+  },100);
+}
+
+function stopHold(){
+  clearInterval(timer);
+  timer=null;
+  hold=0;
+  holdText.innerText="0 / 10 sec";
+}
+
+btn.addEventListener("mousedown",startHold);
+btn.addEventListener("touchstart",startHold);
+btn.addEventListener("mouseup",stopHold);
+btn.addEventListener("mouseleave",stopHold);
+btn.addEventListener("touchend",stopHold);
+</script>
+
+</body>
+</html>
